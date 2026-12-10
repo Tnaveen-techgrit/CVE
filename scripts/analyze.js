@@ -56,8 +56,22 @@ function directDependencies(root) {
   }).sort((a, b) => a.name.localeCompare(b.name));
 }
 
+// The commit whose files the report talks about. On a pull request GITHUB_SHA is a
+// temporary merge commit, so the workflow passes the PR head commit as REPORT_SHA.
+function reportSha() {
+  return process.env.REPORT_SHA || process.env.GITHUB_SHA || null;
+}
+
+// Links each affected line to GitHub when running in Actions; plain text locally.
+function githubLink() {
+  const { GITHUB_SERVER_URL: server, GITHUB_REPOSITORY: repo } = process.env;
+  const sha = reportSha();
+  if (!server || !repo || !sha) return null;
+  return (file, line) => `${server}/${repo}/blob/${sha}/${file.split('/').map(encodeURIComponent).join('/')}#L${line}`;
+}
+
 function commitId(root) {
-  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7);
+  if (reportSha()) return reportSha().slice(0, 7);
   try { return execSync('git rev-parse --short HEAD', { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (_) { return 'local'; }
 }
 
@@ -95,6 +109,8 @@ async function resolveCleanTargets(results, advisories, { offline, log }) {
     if (p.action.command && p.action.command.startsWith('npm install')) {
       p.action.command = `npm install ${p.name}@${target}`;
       p.action.text = `Upgrade ${p.name} ${p.version} -> ${target}.`;
+    } else if (p.action.command && p.action.command.startsWith('npm uninstall')) {
+      p.action.text = `Remove the unused dependency (or upgrade to ${target} if something outside the scanned code needs it).`;
     }
   }
 }
@@ -185,11 +201,11 @@ async function run(options = {}) {
     const outDir = abs(opts.out);
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(result, null, 2) + '\n');
-    fs.writeFileSync(path.join(outDir, 'report.md'), renderReport(result));
+    fs.writeFileSync(path.join(outDir, 'report.md'), renderReport(result, { link: githubLink() }));
     log(`report written: ${path.join(opts.out, 'report.md')}`);
   }
   if (opts.docs) {
-    const changed = writeDocs(results, abs(opts.docs));
+    const changed = writeDocs(results, abs(opts.docs), root);
     log(changed.length ? `docs updated: ${changed.map((f) => path.relative(root, f)).join(', ')}` : 'docs unchanged');
     result.docsChanged = changed;
   }

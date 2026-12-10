@@ -1,0 +1,81 @@
+name: Dependency vulnerability check
+
+# A merged pull request lands as a push to main, so this runs on every merge.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: vuln-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    # Do not re-run on the bot's own docs commits.
+    if: github.actor != 'github-actions[bot]'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests (analyzer)
+        run: npm test
+
+      - name: npm audit
+        # npm audit exits non-zero when it finds anything; we want the data, not a failed job.
+        run: npm audit --json > audit.json || true
+
+      - name: Reachability analysis (OSV.dev + npm audit + code)
+        run: node scripts/analyze.js --audit audit.json --out report --docs docs/security --fail-on none
+        env:
+          # Line links in the report point at the PR's own commit (or the merged commit on main).
+          REPORT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Publish report to the run summary
+        run: cat report/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment the report on the pull request
+        # Shows the problems on the PR page itself, before anyone clicks Merge.
+        # One comment per PR, updated on every new push.
+        if: github.event_name == 'pull_request'
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: vulnerability-report
+          path: report/report.md
+
+      - name: Release notes must not contain technical details
+        run: node scripts/check-release-notes.js CHANGELOG.md
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: vulnerability-report
+          path: report/
+
+      - name: Open or update the documentation pull request
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: bot/security-docs
+          delete-branch: true
+          add-paths: docs/security/**
+          commit-message: "docs(security): update dependency vulnerability documentation"
+          title: "docs(security): update dependency vulnerability documentation"
+          body: |
+            Automated update from run ${{ github.run_id }} on commit ${{ github.sha }}.
+            The full report is in the run summary and the `vulnerability-report` artifact.
+          labels: security, documentation

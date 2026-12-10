@@ -14,8 +14,72 @@ const BADGE = {
 
 const esc = (s) => String(s).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 const advLabel = (a) => (a.cve ? `${a.id} (${a.cve})` : a.id);
+const LANG = { ts: 'ts', mts: 'ts', cts: 'ts', tsx: 'tsx', jsx: 'jsx' };
 
-function renderReport(result) {
+// Advisories that decided the package verdict, and the code locations they reach,
+// grouped so a line that triggers several advisories is shown once.
+function affectedSites(p) {
+  const decisive = p.advisories.filter((a) => a.verdict === p.verdict);
+  const sites = new Map();
+  for (const a of decisive) {
+    for (const e of a.evidence) {
+      const key = `${e.file}\u0000${String(e.line).padStart(7, '0')}`;
+      if (!sites.has(key)) sites.set(key, { e, advisories: [] });
+      const s = sites.get(key);
+      if (!s.advisories.includes(a)) s.advisories.push(a);
+    }
+  }
+  return { decisive, sites: [...sites.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, s]) => s) };
+}
+
+// The call and two lines either side, with line numbers and a marker on the hit.
+function codeBlock(e) {
+  if (!e.context) return [];
+  const { start, at, lines } = e.context;
+  const width = String(start + lines.length - 1).length;
+  const body = lines.map((l, i) => `${String(start + i).padStart(width)} ${start + i === at ? '▶' : ' '} ${l}`);
+  return ['```' + (LANG[path.extname(e.file).slice(1)] || 'js'), ...body, '```'];
+}
+
+function renderSites(p, sites, link) {
+  const out = [];
+  for (const { e, advisories } of sites) {
+    const where = `${e.file}, line ${e.line}`;
+    const url = link ? link(e.file, e.line) : null;
+    const title = url ? `[${where}](${url})` : `\`${where}\``;
+    const what = e.symbol ? `calls \`${fmtSymbol(p.name, e.symbol)}\`` : esc(e.code);
+    out.push(`**${title}** ${what} → ${advisories.map((a) => a.id).join(', ')}`, '');
+    out.push(...codeBlock(e), '');
+  }
+  return out;
+}
+
+function renderDangers(decisive) {
+  return decisive.map((a) => `- **${advLabel(a)} · ${a.severity} · ${a.summary}.** ${a.impact}`);
+}
+
+function fixSteps(p, decisive) {
+  const steps = [];
+  steps.push(p.action.command ? `Upgrade: \`${p.action.command}\`` : p.action.text);
+  for (const s of p.skippedTargets || []) steps.push(`Do not stop at ${s.version}: it is affected by ${s.advisories.join(', ')}. ${p.fixVersion} is the first version with no known advisories.`);
+  if (p.targetWarning) steps.push(`Warning: ${p.targetWarning}`);
+  if (p.breaking) steps.push(`This is a major version upgrade. Read the ${p.name} changelog for breaking changes before merging and run the full test suite.`);
+  for (const h of [...new Set(decisive.map((a) => a.hardening).filter(Boolean))]) steps.push(`Code change: ${h}`);
+  if (p.unfixed.length) steps.push(`No fix exists yet for ${p.unfixed.join(', ')}; keep the code change above in place.`);
+  return steps.map((s, i) => `${i + 1}. ${s}`);
+}
+
+function advisoryTable(p) {
+  const out = ['| Advisory | Severity | Vulnerable function(s) | Verdict | Fixed in |', '|---|---|---|---|---|'];
+  for (const a of p.advisories) {
+    const syms = a.symbols ? a.symbols.map((s) => `\`${fmtSymbol(p.name, s)}\``).join(', ') : '_unmapped_';
+    out.push(`| [${advLabel(a)}](${a.url}) | ${a.severity} | ${syms} | ${BADGE[a.verdict]} | ${a.fixed || 'no fix'} |`);
+  }
+  return out;
+}
+
+// link(file, line) -> URL of that line on GitHub, or null when not running in Actions.
+function renderReport(result, { link = null } = {}) {
   const { packages, transitive, meta } = result;
   const count = (v) => packages.filter((p) => p.verdict === v).length;
   const out = [];
@@ -30,18 +94,22 @@ function renderReport(result) {
   out.push('');
 
   for (const p of packages) {
-    out.push(`## ${p.name}@${p.version} — ${BADGE[p.verdict]}`, '');
-    out.push(p.reason, '');
-    out.push('| Advisory | Severity | Vulnerable function(s) | Verdict | Fixed in |', '|---|---|---|---|---|');
-    for (const a of p.advisories) {
-      const syms = a.symbols ? a.symbols.map((s) => `\`${fmtSymbol(p.name, s)}\``).join(', ') : '_unmapped_';
-      out.push(`| [${advLabel(a)}](${a.url}) | ${a.severity} | ${syms} | ${BADGE[a.verdict]} | ${a.fixed || 'no fix'} |`);
-    }
-    out.push('');
+    const [icon, ...words] = BADGE[p.verdict].split(' ');
+    const sev = p.verdict === 'NOT_AFFECTED' ? '' : ` (${p.severity})`;
+    out.push(`## ${icon} ${p.name} ${p.version}: ${words.join(' ')}${sev}`, '');
     if (p.verdict === 'AFFECTED' || p.verdict === 'POTENTIALLY_AFFECTED') {
+      const { decisive, sites } = affectedSites(p);
+      out.push(`**Why it ${p.verdict === 'AFFECTED' ? 'affects' : 'may affect'} the code:** ${p.reason}`, '');
+      if (sites.length) out.push('### Where the code is affected', '', ...renderSites(p, sites, link));
+      out.push('### Why this is dangerous', '', ...renderDangers(decisive), '');
+      out.push('### What to change', '', ...fixSteps(p, decisive), '');
       // Plain path, not a link: the report is also posted as a PR comment, where relative links break.
-      out.push(`Technical details: \`docs/security/${p.name}.md\` (written by the documentation pull request after merge)`, '');
+      out.push(`Full write-up: \`docs/security/${p.name}.md\` (written by the documentation pull request after merge).`, '');
+    } else {
+      out.push(`**Why it does not affect the code:** ${p.reason}`, '');
+      out.push(`**Recommended (low priority):** ${p.action.text}${p.action.command ? ` \`${p.action.command}\`` : ''}`, '');
     }
+    out.push(`<details><summary>All ${p.advisories.length} advisories for ${p.name} and their verdicts</summary>`, '', ...advisoryTable(p), '', '</details>', '');
   }
 
   if (transitive.length) {
@@ -70,9 +138,9 @@ function renderReport(result) {
   return out.join('\n');
 }
 
-function renderPackageDoc(p) {
+function renderPackageDoc(p, link = null) {
   const out = [];
-  const affected = p.advisories.filter((a) => a.verdict === p.verdict);
+  const { decisive: affected, sites } = affectedSites(p);
   const others = p.advisories.filter((a) => a.verdict !== p.verdict);
   out.push(`# Security: ${p.name}`, '');
   out.push('> Generated by `scripts/analyze.js` on every merge to `main`. To change impact or hardening text, edit `security/vuln-symbols.json`, not this file.', '');
@@ -86,19 +154,7 @@ function renderPackageDoc(p) {
 
   out.push('## Why a change is needed', '');
   out.push(p.reason, '');
-  const sites = new Map();
-  for (const a of affected) {
-    for (const e of a.evidence) {
-      const key = `${e.file}:${e.line}`;
-      if (!sites.has(key)) sites.set(key, { e, ids: [] });
-      sites.get(key).ids.push(a.id);
-    }
-  }
-  if (sites.size) {
-    out.push('Vulnerable code is reached at:', '');
-    for (const [key, { e, ids }] of [...sites.entries()].sort()) out.push(`- \`${key}\` — \`${e.code}\` (${ids.join(', ')})`);
-    out.push('');
-  }
+  if (sites.length) out.push('### Where the code is affected', '', ...renderSites(p, sites, link));
 
   out.push('## What may happen if it stays', '');
   for (const a of affected) {
@@ -107,16 +163,7 @@ function renderPackageDoc(p) {
     out.push(`Fixed in ${a.fixed || 'no released version'}. Advisory: ${a.url}`, '');
   }
 
-  out.push('## Proposed fix', '');
-  let step = 1;
-  if (p.action.command) out.push(`${step++}. Upgrade: \`${p.action.command}\``);
-  else out.push(`${step++}. ${p.action.text}`);
-  for (const s of p.skippedTargets || []) out.push(`${step++}. Do not stop at ${s.version}: it is affected by ${s.advisories.join(', ')}. ${p.fixVersion} is the first version with no known advisories.`);
-  if (p.targetWarning) out.push(`${step++}. Warning: ${p.targetWarning}`);
-  if (p.breaking) out.push(`${step++}. This is a major version upgrade. Read the ${p.name} changelog for breaking changes before merging and run the full test suite.`);
-  for (const h of [...new Set(affected.map((a) => a.hardening).filter(Boolean))]) out.push(`${step++}. Code hardening: ${h}`);
-  if (p.unfixed.length) out.push(`${step++}. No fix exists yet for ${p.unfixed.join(', ')}; keep the mitigation above in place.`);
-  out.push('');
+  out.push('## Proposed fix', '', ...fixSteps(p, affected), '');
 
   out.push('## How to verify the fix', '');
   out.push(`1. \`npm ls ${p.name}\` shows ${p.fixVersion || 'the replacement'} or later.`);
@@ -160,14 +207,17 @@ function writeIfChanged(file, content) {
   return true;
 }
 
-function writeDocs(packages, docsDir) {
+function writeDocs(packages, docsDir, root = null) {
+  // Relative links from docs/security/x.md to the source line; they work when browsing the repo on GitHub.
+  const inside = root && !path.relative(root, docsDir).startsWith('..');
+  const link = inside ? (file, line) => `${path.relative(docsDir, path.join(root, file)).split(path.sep).join('/')}#L${line}` : null;
   const changed = [];
   const documented = new Set();
   for (const p of packages) {
     if (p.verdict !== 'AFFECTED' && p.verdict !== 'POTENTIALLY_AFFECTED') continue;
     documented.add(`${p.name}.md`);
     const file = path.join(docsDir, `${p.name}.md`);
-    if (writeIfChanged(file, renderPackageDoc(p))) changed.push(file);
+    if (writeIfChanged(file, renderPackageDoc(p, link))) changed.push(file);
   }
   // Pages for packages that are no longer affected are kept, marked RESOLVED.
   if (fs.existsSync(docsDir)) {
