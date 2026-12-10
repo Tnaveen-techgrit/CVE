@@ -41,6 +41,9 @@ jobs:
 
       - name: Reachability analysis (OSV.dev + npm audit + code)
         run: node scripts/analyze.js --audit audit.json --out report --docs docs/security --fail-on none
+        env:
+          # Line links in the report point at the PR's own commit (or the merged commit on main).
+          REPORT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Publish report to the run summary
         run: cat report/report.md >> "$GITHUB_STEP_SUMMARY"

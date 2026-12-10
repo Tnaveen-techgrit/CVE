@@ -77,16 +77,25 @@ function propName(node, computed) {
   return literalString(node) || null;
 }
 
-function analyzeSource(code, file) {
+// `original` is the file as written (before TypeScript/JSX conversion). Line numbers
+// are identical, so snippets are taken from it to show the developer's own code.
+function analyzeSource(code, file, original = code) {
   const ast = parse(code);
-  const lines = code.split(/\r?\n/);
+  const lines = original.split(/\r?\n/);
   const snippet = (n) => (lines[n.loc.start.line - 1] || '').trim().slice(0, 140);
+  // The call plus two lines either side, for showing in the report.
+  const context = (n) => {
+    const at = n.loc.start.line;
+    const start = Math.max(1, at - 2);
+    const end = Math.min(lines.length, at + 2);
+    return { start, at, lines: lines.slice(start - 1, end).map((l) => l.replace(/\s+$/, '')) };
+  };
   const bindings = new Map(); // local name -> { pkg, member }
   const imports = [];
   const usages = [];
   const unknown = [];
 
-  const addImport = (pkg, node) => imports.push({ pkg, file, line: node.loc.start.line, code: snippet(node) });
+  const addImport = (pkg, node) => imports.push({ pkg, file, line: node.loc.start.line, code: snippet(node), context: context(node) });
 
   // Pass 1: imports and the local names they are bound to.
   walk.simple(ast, {
@@ -171,7 +180,7 @@ function analyzeSource(code, file) {
         const name = propName(c.property, c.computed);
         if (p && name) hit = { pkg: p.name, symbol: name };
       }
-      if (hit) usages.push({ ...hit, file, line: n.loc.start.line, code: snippet(n) });
+      if (hit) usages.push({ ...hit, file, line: n.loc.start.line, code: snippet(n), context: context(n) });
     },
   });
 
@@ -185,7 +194,8 @@ function analyzeDirectory(srcDir, root) {
     const rel = path.relative(root, full).split(path.sep).join('/');
     result.files.push(rel);
     try {
-      const r = analyzeSource(toJavaScript(fs.readFileSync(full, 'utf8'), full), rel);
+      const original = fs.readFileSync(full, 'utf8');
+      const r = analyzeSource(toJavaScript(original, full), rel, original);
       result.imports.push(...r.imports);
       result.usages.push(...r.usages);
       result.unknown.push(...r.unknown);
