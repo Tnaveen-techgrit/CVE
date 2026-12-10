@@ -1,0 +1,80 @@
+{
+  "_readme": "Maps an advisory ID (GHSA or CVE) to the package functions that contain the vulnerable code. OSV rarely lists function names for npm, so this curated map is what turns 'package installed' into 'vulnerable code called'. Symbol '<call>' means calling the module itself, e.g. minimist(...) or moment(...). Symbol '*' means any import is enough. Advisories missing from this map are reported as POTENTIALLY_AFFECTED when the package is imported, never as safe.",
+  "advisories": {
+    "GHSA-35jh-r3h4-6jhm": {
+      "package": "lodash",
+      "symbols": ["template"],
+      "impact": "An attacker who controls the template text or the `variable` option can run arbitrary JavaScript on the server (remote code execution).",
+      "hardening": "Never compile templates that come from users. Keep templates in the codebase and pass user values only as data."
+    },
+    "GHSA-r5fr-rjxr-66jc": {
+      "package": "lodash",
+      "symbols": ["template"],
+      "impact": "Crafted key names in the `imports` option of `_.template` lead to code injection and arbitrary code execution.",
+      "hardening": "Do not pass user-controlled objects as `options.imports` to `_.template`."
+    },
+    "GHSA-p6mc-m468-83gw": {
+      "package": "lodash",
+      "symbols": ["zipObjectDeep"],
+      "impact": "Prototype pollution: crafted paths can add properties to Object.prototype, changing application behaviour or enabling denial of service."
+    },
+    "GHSA-29mw-wpgm-hmr9": {
+      "package": "lodash",
+      "symbols": ["toNumber", "trim", "trimEnd"],
+      "impact": "Regular expression denial of service: long crafted strings block the event loop."
+    },
+    "GHSA-xxjr-mmjv-4gpg": {
+      "package": "lodash",
+      "symbols": ["unset", "omit", "pullAt"],
+      "impact": "Prototype pollution through crafted paths passed to `_.unset`, `_.omit` or `_.pullAt`."
+    },
+    "GHSA-f23m-r3pf-42rh": {
+      "package": "lodash",
+      "symbols": ["unset", "omit", "pullAt"],
+      "impact": "Prototype pollution through array-style paths passed to `_.unset`, `_.omit` or `_.pullAt` (a bypass of the earlier fix)."
+    },
+    "GHSA-xvch-5gv4-984h": {
+      "package": "minimist",
+      "symbols": ["<call>"],
+      "impact": "Prototype pollution: arguments such as `--__proto__.isAdmin true` or `--constructor.prototype.x` write onto Object.prototype, which can bypass checks elsewhere in the process or crash it.",
+      "hardening": "Treat parsed arguments as untrusted and never merge them into configuration objects without an allow-list."
+    },
+    "GHSA-qwph-4952-7xr6": {
+      "package": "jsonwebtoken",
+      "symbols": ["verify"],
+      "impact": "Signature validation bypass: without a pinned `algorithms` list, `jwt.verify` can accept tokens signed with the `none` algorithm, so forged tokens are accepted as valid.",
+      "hardening": "Always pass `{ algorithms: ['HS256'] }` (or the exact algorithm you use) to `jwt.verify`."
+    },
+    "GHSA-hjrf-2m68-5959": {
+      "package": "jsonwebtoken",
+      "symbols": ["verify"],
+      "impact": "Key confusion: tokens can be forged by switching from an RSA algorithm to HMAC when the key is looked up by a callback.",
+      "hardening": "Pin the algorithm in `jwt.verify` and use typed KeyObjects for asymmetric keys."
+    },
+    "GHSA-8cf7-32gw-wr33": {
+      "package": "jsonwebtoken",
+      "symbols": ["sign", "verify"],
+      "impact": "Legacy or insecure key types (such as DSA or short RSA keys) are accepted for signing and verification, weakening token integrity."
+    },
+    "GHSA-8hfj-j24r-96c4": {
+      "package": "moment",
+      "symbols": ["locale", "<call>"],
+      "impact": "Path traversal: a user-supplied locale string like `../../x` makes moment load an arbitrary file from disk."
+    },
+    "GHSA-wc69-rhjr-hc9g": {
+      "package": "moment",
+      "symbols": ["<call>", "utc"],
+      "impact": "Regular expression denial of service when parsing long user-supplied date strings."
+    },
+    "GHSA-5v2h-r2cx-5xgj": {
+      "package": "marked",
+      "symbols": ["<call>", "marked", "parse", "lexer", "parseInline"],
+      "impact": "Regular expression denial of service: crafted markdown blocks the event loop."
+    },
+    "GHSA-rrrm-qjm4-v8hf": {
+      "package": "marked",
+      "symbols": ["<call>", "marked", "parse", "lexer", "parseInline"],
+      "impact": "Regular expression denial of service: crafted markdown blocks the event loop."
+    }
+  }
+}

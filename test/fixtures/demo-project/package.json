@@ -1,0 +1,12 @@
+{
+  "name": "demo-project-fixture",
+  "private": true,
+  "description": "Frozen copy of the seeded demo app for the analyzer tests. Do not upgrade these.",
+  "dependencies": {
+    "jsonwebtoken": "8.5.1",
+    "lodash": "4.17.15",
+    "marked": "4.0.9",
+    "minimist": "1.2.5",
+    "moment": "2.29.1"
+  }
+}

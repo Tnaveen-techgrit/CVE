@@ -1,0 +1,578 @@
+{
+  "note": "OSV.dev data for offline runs and tests (installed versions and proposed upgrade targets). Refresh with: npm run snapshot",
+  "packages": {
+    "jsonwebtoken@8.5.1": [
+      {
+        "id": "GHSA-8cf7-32gw-wr33",
+        "aliases": [
+          "CVE-2022-23539"
+        ],
+        "summary": "jsonwebtoken unrestricted key type could lead to legacy keys usage",
+        "details": "Versions `<=8.5.1` of `jsonwebtoken` library could be misconfigured so that legacy, insecure key types are used for signature verification. For example, DSA keys could be used with the RS256 algorithm.",
+        "severity": "HIGH",
+        "cwe": [
+          "CWE-327"
+        ],
+        "url": "https://osv.dev/vulnerability/GHSA-8cf7-32gw-wr33",
+        "affected": [
+          {
+            "package": {
+              "name": "jsonwebtoken",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/jsonwebtoken"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "9.0.0"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "GHSA-hjrf-2m68-5959",
+        "aliases": [
+          "CVE-2022-23541"
+        ],
+        "summary": "jsonwebtoken's insecure implementation of key retrieval function could lead to Forgeable Public/Private Tokens from RSA to HMAC",
+        "details": "Versions `<=8.5.1` of `jsonwebtoken` library can be misconfigured so that passing a poorly implemented key retrieval function (referring to the `secretOrPublicKey` argument from the [readme link](https://github.com/auth0/node-jsonwebtoken#jwtverifytoken-secretorpublickey-options-callback)) will result in incorrect verification of tokens. There is a possibility of using a different algorithm and key combination in verification  than the one that was used to sign the tokens. Specifically, tokens signed with an asymmetric public key could be verified with a symmetric HS256 algorithm. This can lea",
+        "severity": "MODERATE",
+        "cwe": [
+          "CWE-1259",
+          "CWE-287"
+        ],
+        "url": "https://osv.dev/vulnerability/GHSA-hjrf-2m68-5959",
+        "affected": [
+          {
+            "package": {
+              "name": "jsonwebtoken",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/jsonwebtoken"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "9.0.0"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "GHSA-qwph-4952-7xr6",
+        "aliases": [
+          "CVE-2022-23540"
+        ],
+        "summary": "jsonwebtoken vulnerable to signature validation bypass due to insecure default algorithm in jwt.verify()",
+        "details": "In versions <=8.5.1 of jsonwebtoken library, lack of algorithm definition and a falsy secret or key in the `jwt.verify()` function can lead to signature validation bypass due to defaulting to the `none` algorithm for signature verification.",
+        "severity": "MODERATE",
+        "cwe": [
+          "CWE-287",
+          "CWE-327",
+          "CWE-347"
+        ],
+        "url": "https://osv.dev/vulnerability/GHSA-qwph-4952-7xr6",
+        "affected": [
+          {
+            "package": {
+              "name": "jsonwebtoken",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/jsonwebtoken"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "9.0.0"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jsonwebtoken@9.0.0": [],
+    "lodash@4.17.15": [
+      {
+        "id": "GHSA-29mw-wpgm-hmr9",
+        "aliases": [
+          "CVE-2020-28500"
+        ],
+        "summary": "Regular Expression Denial of Service (ReDoS) in lodash",
+        "details": "All versions of package lodash prior to 4.17.21 are vulnerable to Regular Expression Denial of Service (ReDoS) via the `toNumber`, `trim` and `trimEnd` functions.",
+        "severity": "MODERATE",
+        "cwe": [
+          "CWE-1333",
+          "CWE-400"
+        ],
+        "url": "https://osv.dev/vulnerability/GHSA-29mw-wpgm-hmr9",
+        "affected": [
+          {
+            "package": {
+              "name": "lodash",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/lodash"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "4.0.0"
+                  },
+                  {
+                    "fixed": "4.17.21"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "GHSA-35jh-r3h4-6jhm",
+        "aliases": [
+          "CVE-2021-23337"
+        ],
+        "summary": "Command Injection in lodash",
+        "details": "`lodash` versions prior to 4.17.21 are vulnerable to Command Injection via the template function.",
+        "severity": "HIGH",
+        "cwe": [
+          "CWE-77",
+          "CWE-94"
+        ],
+        "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm",
+        "affected": [
+          {
+            "package": {
+              "name": "lodash",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/lodash"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "4.17.21"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "GHSA-p6mc-m468-83gw",
+        "aliases": [
+          "CVE-2020-8203"
+        ],
+        "summary": "Prototype Pollution in lodash",
+        "details": "Versions of lodash prior to 4.17.19 are vulnerable to Prototype Pollution. The functions `pick`, `set`, `setWith`, `update`, `updateWith`, and `zipObjectDeep` allow a malicious user to modify the prototype of Object if the property identifiers are user-supplied. Being affected by this issue requires manipulating objects based on user-provided property values or arrays.",
+        "severity": "HIGH",
+        "cwe": [
+          "CWE-1321",
+          "CWE-770"
+        ],
+        "url": "https://osv.dev/vulnerability/GHSA-p6mc-m468-83gw",
+        "affected": [
+          {
+            "package": {
+              "name": "lodash",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/lodash"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "3.7.0"
+                  },
+                  {
+                    "fixed": "4.17.19"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "GHSA-r5fr-rjxr-66jc",
+        "aliases": [
+          "CVE-2026-4800"
+        ],
+        "summary": "lodash vulnerable to Code Injection via `_.template` imports key names",
+        "details": "The fix for [CVE-2021-23337](https://github.com/advisories/GHSA-35jh-r3h4-6jhm) added validation for the `variable` option in `_.template` but did not apply the same validation to `options.imports` key names. Both paths flow into the same `Function()` constructor sink.",
+        "severity": "HIGH",
+        "cwe": [
+          "CWE-94"
+        ],
+        "url": "https://osv.dev/vulnerability/GHSA-r5fr-rjxr-66jc",
+        "affected": [
+          {
+            "package": {
+              "name": "lodash",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/lodash"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "4.0.0"
+                  },
+                  {
+                    "fixed": "4.18.0"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "GHSA-xxjr-mmjv-4gpg",
+        "aliases": [
+          "CVE-2025-13465"
+        ],
+        "summary": "Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions",
+        "details": "The `_.unset`, `_.omit`, and `_.pullAt` functions are vulnerable to prototype pollution. An attacker can pass crafted paths which cause Lodash to delete methods from global prototypes.",
+        "severity": "MODERATE",
+        "cwe": [
+          "CWE-1321"
+        ],
+        "url": "https://osv.dev/vulnerability/GHSA-xxjr-mmjv-4gpg",
+        "affected": [
+          {
+            "package": {
+              "name": "lodash",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/lodash"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "4.0.0"
+                  },
+                  {
+                    "fixed": "4.17.23"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "lodash@4.18.0": [
+      {
+        "id": "GHSA-f23m-r3pf-42rh",
+        "aliases": [
+          "CVE-2026-2950"
+        ],
+        "summary": "lodash vulnerable to prototype pollution via array-path bypass in `_.unset`, `_.omit`, and `_.pullAt",
+        "details": "The `_.unset`, `_.omit`, and `_.pullAt` functions are vulnerable to prototype pollution. The fix for [CVE-2025-13465](https://github.com/lodash/lodash/security/advisories/GHSA-xxjr-mmjv-4gpg) only guards against string key members, so an attacker can bypass the check by passing array-wrapped path segments. This allows deletion of properties from built-in prototypes such as `Object.prototype`, `Number.prototype`, and `String.prototype`.",
+        "severity": "MODERATE",
+        "cwe": [
+          "CWE-1321"
+        ],
+        "url": "https://osv.dev/vulnerability/GHSA-f23m-r3pf-42rh",
+        "affected": [
+          {
+            "package": {
+              "name": "lodash",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/lodash"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "4.17.23"
+                  },
+                  {
+                    "fixed": "4.18.1"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "lodash@4.18.1": [],
+    "marked@4.0.10": [],
+    "marked@4.0.9": [
+      {
+        "id": "GHSA-5v2h-r2cx-5xgj",
+        "aliases": [
+          "CVE-2022-21681"
+        ],
+        "summary": "Inefficient Regular Expression Complexity in marked",
+        "details": "_What kind of vulnerability is it?_",
+        "severity": "HIGH",
+        "cwe": [
+          "CWE-1333"
+        ],
+        "url": "https://osv.dev/vulnerability/GHSA-5v2h-r2cx-5xgj",
+        "affected": [
+          {
+            "package": {
+              "name": "marked",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/marked"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "4.0.10"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "GHSA-rrrm-qjm4-v8hf",
+        "aliases": [
+          "CVE-2022-21680"
+        ],
+        "summary": "Inefficient Regular Expression Complexity in marked",
+        "details": "_What kind of vulnerability is it?_",
+        "severity": "HIGH",
+        "cwe": [
+          "CWE-1333",
+          "CWE-400"
+        ],
+        "url": "https://osv.dev/vulnerability/GHSA-rrrm-qjm4-v8hf",
+        "affected": [
+          {
+            "package": {
+              "name": "marked",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/marked"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "4.0.10"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "minimist@1.2.5": [
+      {
+        "id": "GHSA-xvch-5gv4-984h",
+        "aliases": [
+          "CVE-2021-44906"
+        ],
+        "summary": "Prototype Pollution in minimist",
+        "details": "Minimist prior to 1.2.6 and 0.2.4 is vulnerable to Prototype Pollution via file `index.js`, function `setKey()` (lines 69-95).",
+        "severity": "CRITICAL",
+        "cwe": [
+          "CWE-1321"
+        ],
+        "url": "https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h",
+        "affected": [
+          {
+            "package": {
+              "name": "minimist",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/minimist"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "1.0.0"
+                  },
+                  {
+                    "fixed": "1.2.6"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "package": {
+              "name": "minimist",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/minimist"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "0.2.4"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "minimist@1.2.6": [],
+    "moment@2.29.1": [
+      {
+        "id": "GHSA-8hfj-j24r-96c4",
+        "aliases": [
+          "CVE-2022-24785"
+        ],
+        "summary": "Path Traversal: 'dir/../../filename' in moment.locale",
+        "details": "This vulnerability impacts npm (server) users of moment.js, especially if user provided locale string, eg `fr` is directly used to switch moment locale.",
+        "severity": "HIGH",
+        "cwe": [
+          "CWE-22",
+          "CWE-27"
+        ],
+        "url": "https://osv.dev/vulnerability/GHSA-8hfj-j24r-96c4",
+        "affected": [
+          {
+            "package": {
+              "name": "moment",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/moment"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "2.29.2"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "GHSA-wc69-rhjr-hc9g",
+        "aliases": [
+          "CVE-2022-31129"
+        ],
+        "summary": "Moment.js vulnerable to Inefficient Regular Expression Complexity",
+        "details": "* using string-to-date parsing in moment (more specifically rfc2822 parsing, which is tried by default) has quadratic (N^2) complexity on specific inputs * noticeable slowdown is observed with inputs above 10k characters * users who pass user-provided strings without sanity length checks to moment constructor are vulnerable to (Re)DoS attacks",
+        "severity": "HIGH",
+        "cwe": [
+          "CWE-1333",
+          "CWE-400"
+        ],
+        "url": "https://osv.dev/vulnerability/GHSA-wc69-rhjr-hc9g",
+        "affected": [
+          {
+            "package": {
+              "name": "moment",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/moment"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "2.18.0"
+                  },
+                  {
+                    "fixed": "2.29.4"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "moment@2.29.4": [
+      {
+        "id": "GHSA-4p3w-j4w9-5jqw",
+        "aliases": [
+          "CVE-2026-17495"
+        ],
+        "summary": "moment vulnerable to Path Traversal via crafted non-string locale name",
+        "details": "moment before 2.31.0 is vulnerable to path traversal in `moment.locale()`. When an application passes a non-string, attacker-influenced value to `moment.locale()`, a specially crafted object can bypass the locale name validation and cause moment to load a file from an attacker-controlled path. This is a further bypass of the validation added in 2.29.2 for [CVE-2022-24785](https://github.com/moment/moment/security/advisories/GHSA-8hfj-j24r-96c4).",
+        "severity": "MODERATE",
+        "cwe": [
+          "CWE-27"
+        ],
+        "url": "https://osv.dev/vulnerability/GHSA-4p3w-j4w9-5jqw",
+        "affected": [
+          {
+            "package": {
+              "name": "moment",
+              "ecosystem": "npm",
+              "purl": "pkg:npm/moment"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "2.29.2"
+                  },
+                  {
+                    "fixed": "2.31.0"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "moment@2.31.0": []
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "vuln-reachability-scanner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sample Node app seeded with 5 vulnerable dependencies (3 used, 2 unused) plus a pipeline that decides which vulnerabilities actually affect the code.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "scan": "node scripts/analyze.js --run-audit",
+    "scan:offline": "node scripts/analyze.js --offline",
+    "snapshot": "node scripts/analyze.js --update-snapshot",
+    "check:release-notes": "node scripts/check-release-notes.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "jsonwebtoken": "8.5.1",
+    "lodash": "4.17.15",
+    "marked": "4.0.9",
+    "minimist": "1.2.5",
+    "moment": "2.29.1"
+  },
+  "devDependencies": {
+    "acorn": "8.14.0",
+    "acorn-walk": "8.3.4",
+    "sucrase": "3.35.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
